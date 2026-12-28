@@ -61,7 +61,7 @@ text-shadow: 0 2px 5px rgba(0,0,0,.8); transition: transform .5s cubic-bezier(.2
 #toast {
 position: fixed; top: 64px; left: 50%; transform: translateX(-50%) translateY(-10px);
 background: rgba(20,25,40,.72); color: #fff; padding: 6px 16px; border-radius: 16px;
-font-size: 15px; font-weight: bold; opacity: 0; transition: all .3s; pointer-events: none;
+font-size: 15px; font-weight: bold; opacity: 0; transition: all .3s; pointer-events: none; z-index: 30;
 }
 #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 .floatTxt {
@@ -75,10 +75,13 @@ transform: translate(-50%, -50%); animation: floatUp .9s ease-out forwards;
 15%  { opacity: 1; transform: translate(-50%, -60%) scale(1.15); }
 100% { opacity: 0; transform: translate(-50%, -190%) scale(1); }
 }
+@property --iris { syntax: '<length>'; inherits: false; initial-value: 0px; }
 #fade {
-position: fixed; inset: 0; background: #000; opacity: 1;
-transition: opacity .45s; pointer-events: none;
+position: fixed; inset: 0; z-index: 9; pointer-events: none; --iris: 0px;
+background: radial-gradient(circle at var(--fx, 50%) var(--fy, 50%), transparent calc(var(--iris) - 2px), #0b0f1c var(--iris));
+transition: --iris .42s cubic-bezier(.3,.1,.6,1);
 }
+#fade.abierto { --iris: 125vmax; visibility: hidden; transition: --iris .5s cubic-bezier(.4,.1,.8,.6), visibility 0s .5s; }
 #flash {
 position: fixed; inset: 0; background: #fff; opacity: 0;
 pointer-events: none; z-index: 4;
@@ -88,8 +91,102 @@ position: fixed; inset: 0; display: none; align-items: center; justify-content: 
 background: rgba(10,14,25,.72); backdrop-filter: blur(4px); z-index: 10;
 }
 .overlay.show { display: flex; }
-#menu { background: linear-gradient(180deg, rgba(10,14,25,.15), rgba(10,14,25,.5)); backdrop-filter: none; }
-#menu .card { background: linear-gradient(160deg, rgba(36,50,78,.90), rgba(22,31,50,.94)); }
+#menu { background: none; backdrop-filter: none; display: none; }
+#menu.show { display: block; }
+.pant { position: absolute; inset: 0; display: none; }
+.pant.on { display: flex; animation: pantIn .28s ease-out; }
+@keyframes pantIn { from { opacity: 0; transform: translateY(14px); } }
+#pInicio {
+flex-direction: column; justify-content: center; align-items: flex-start; gap: clamp(8px, 1.8vh, 16px);
+padding: 2vh max(5vw, env(safe-area-inset-left)); color: #fff;
+background: linear-gradient(90deg, rgba(12,17,34,.62), rgba(12,17,34,.34) 42%, transparent 66%);
+}
+#pInicio > * { width: min(540px, 62vw); }
+@media (max-width: 640px) { #pInicio > * { width: 90vw; } }
+.logo { display: flex; width: auto !important; margin: 0; background: none; font-family: ui-rounded, 'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif;
+font-weight: 900; font-size: clamp(38px, min(8.4vw, 15vh), 104px); line-height: 1; letter-spacing: 0; }
+.logo span { position: relative; isolation: isolate; display: block; animation: letra .6s cubic-bezier(.2,1.7,.4,1) backwards; animation-delay: calc(var(--i) * 45ms); }
+.logo span::before { content: attr(data-l); position: absolute; left: 0; top: 0; z-index: -1; color: #161d36;
+text-shadow: .08em 0, -.08em 0, 0 .08em, 0 -.08em, .057em .057em, -.057em .057em, .057em -.057em, -.057em -.057em, .075em .03em, -.075em .03em, .03em .15em, -.03em .15em, .07em .11em, -.07em .11em, 0 .15em; }
+.logo i { font-style: normal; background: linear-gradient(180deg, var(--a) 46%, var(--b) 46%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.logo span:hover { animation: brinco .45s ease-out; }
+@keyframes letra { from { transform: translateY(-120%) rotate(-12deg); opacity: 0; } }
+@keyframes brinco { 40% { transform: translateY(-14%) rotate(3deg); } }
+#pInicio .lema { font-size: clamp(14px, 2.5vh, 19px); color: #f3f7ff; text-shadow: 0 2px 6px rgba(8,12,28,.8); }
+.fila { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+#menu button { margin: 0; }
+.bt {
+--c1: #5fb6f5; --c2: #2f7fd0; position: relative; text-align: left; color: #fff;
+border: 3px solid #161d36; border-radius: 16px; padding: clamp(6px, 1.5vh, 13px) 18px;
+background: linear-gradient(180deg, var(--c1), var(--c2)); box-shadow: inset 0 2px 0 rgba(255,255,255,.35), 0 5px 0 #161d36;
+font-size: clamp(15px, 2.6vh, 19px); text-shadow: 0 1px 2px rgba(10,16,36,.55); transition: transform .1s, box-shadow .1s, filter .15s;
+}
+.bt small { display: block; font-size: clamp(11px, 1.8vh, 13px); font-weight: normal; margin-top: 2px; }
+.bt:hover { filter: brightness(1.08); }
+.bt:active { transform: translateY(4px); box-shadow: inset 0 2px 0 rgba(255,255,255,.35), 0 1px 0 #161d36; }
+#btnPlay { --c1: #ffc94d; --c2: #f28a1e; font-size: clamp(20px, 4vh, 30px); display: flex; align-items: center; gap: 16px; }
+#btnPlay .tri { width: 0; height: 0; border: .42em solid transparent; border-left: .68em solid #fff; border-right: 0; flex: none; filter: drop-shadow(0 1px 1px rgba(10,16,36,.5)); }
+#btnMundos { --c1: #57c785; --c2: #2b8f58; }
+#btnPersonaje { display: flex; align-items: center; gap: 10px; }
+#btnPersonaje img { height: clamp(30px, 6vh, 46px); margin: -6px 0 -6px -6px; }
+#btnInfinite { --c1: #a883f0; --c2: #6b45c4; }
+#btnDaily { --c1: #f08a72; --c2: #c04c46; }
+#btnEditor { --c1: #4fb9b4; --c2: #26797f; }
+#modos .bt { padding: clamp(5px, 1.2vh, 10px) 12px; font-size: clamp(13px, 2.2vh, 16px); }
+#menu .bt:disabled { opacity: 1; filter: none; --c1: #59637c; --c2: #434c63; color: #ccd5e8; cursor: default; }
+#modosNota { font-size: 13px; color: #e6edfb; text-shadow: 0 1px 4px rgba(8,12,28,.9); margin-top: -4px; }
+#modosNota:empty { display: none; }
+.enlaces { display: flex; flex-wrap: wrap; gap: 8px; }
+.enlaces button, .volver {
+font-size: 14px; padding: 7px 15px; border-radius: 999px; color: #fff; box-shadow: none;
+background: rgba(16,22,42,.72); border: 1px solid rgba(255,255,255,.22);
+}
+.enlaces button:hover, .volver:hover { background: rgba(38,52,92,.9); }
+.pant.hoja { flex-direction: column; align-items: center; gap: 14px; padding: 2.4vh max(3vw, env(safe-area-inset-left)); overflow-y: auto;
+background: rgba(12,17,34,.74); color: #fff; }
+.cab { display: flex; align-items: center; gap: 16px; width: min(1180px, 100%); flex: none; }
+.cab h2 { margin: 0; font-size: clamp(20px, 4vh, 30px); }
+.cab .cuenta { margin-left: auto; color: #ffe08a; font-size: 15px; text-align: right; }
+.caja { width: min(760px, 100%); background: rgba(24,34,60,.9); border: 1px solid rgba(255,255,255,.14); border-radius: 18px; padding: 20px 26px; margin: auto 0; }
+.caja h3 { font-size: 17px; margin: 18px 0 8px; color: #ffe08a; }
+.caja h3:first-child { margin-top: 0; }
+.mandos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 28px; font-size: 15px; color: #dbe7fb; }
+.mandos div { display: flex; justify-content: space-between; gap: 12px; align-items: center; border-bottom: 1px solid rgba(255,255,255,.08); padding: 5px 0; }
+.mandos span { white-space: nowrap; }
+.pista { color: #b9cbe8; font-size: 14px; line-height: 1.6; margin-top: 14px; }
+@media (max-width: 700px) { .mandos { grid-template-columns: 1fr; } }
+.ajuste { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 10px 0; font-size: 16px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.ajuste:last-child { border-bottom: 0; }
+.ajuste small { display: block; color: #b9cbe8; font-size: 13px; margin-top: 2px; }
+.ajuste input { width: min(260px, 40vw); accent-color: #ffc94d; cursor: pointer; }
+.ajuste .opt { min-width: 150px; }
+.overlay :focus { outline: none; }
+.overlay :focus-visible, body.mando .overlay :focus { outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 6px rgba(22,29,54,.85); }
+#cartel { position: fixed; top: 19%; left: 0; right: 0; z-index: 5; text-align: center; color: #fff; pointer-events: none; opacity: 0; text-shadow: 0 3px 0 rgba(16,22,42,.75), 0 4px 18px rgba(10,14,30,.6); }
+#cartel.show { animation: cartel 2.5s ease-out; }
+#cartel small { display: block; font-size: 16px; font-weight: bold; text-shadow: 0 1px 3px rgba(10,14,30,.85); }
+#cartel b { display: block; font-family: ui-rounded, 'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif; font-weight: 900; font-size: clamp(28px, 7.5vh, 56px); line-height: 1.15; }
+#cartel i { display: block; width: 130px; height: 5px; margin: 10px auto 0; border-radius: 3px; background: var(--tono, #ffd75e); }
+#cartel.show i { animation: raya 2.5s ease-out; }
+@keyframes cartel { 0% { opacity: 0; transform: scale(1.12); } 12%, 74% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-14px); } }
+@keyframes raya { 0%, 8% { width: 0; } 30%, 100% { width: 130px; } }
+.vuela { position: fixed; z-index: 6; width: 34px; height: 34px; margin: -17px 0 0 -17px; pointer-events: none; will-change: transform; }
+.fichas { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.fichas:has(.ficha:nth-child(6)) { display: grid; grid-template-columns: repeat(3, 150px); }   
+.ficha { min-width: 118px; padding: 12px 14px; border-radius: 14px; background: rgba(10,16,34,.5); border: 1px solid rgba(255,255,255,.12); animation: fichaIn .4s cubic-bezier(.2,1.6,.4,1) backwards; animation-delay: calc(.85s + var(--i) * .1s); }
+.ficha .ic { font-size: 26px; height: 32px; display: block; line-height: 32px; }
+.ficha b { display: block; font-size: 25px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.ficha small { display: block; font-size: 13px; color: #b9cbe8; }
+.ficha.oro { border-color: #ffd75e; background: rgba(255,215,94,.16); }
+.ficha.oro small { color: #ffe08a; }
+.ficha.no .ic { filter: grayscale(1); opacity: .4; }
+@keyframes fichaIn { from { transform: scale(.4); opacity: 0; } }
+.notaPanel { font-size: 16px; color: #ffe08a; margin-top: 12px; }
+#pauseNivel { color: #b9cbe8; margin: -8px 0 10px; }
+@media (prefers-reduced-motion: reduce) {
+.logo span, .pant.on, .ficha, #panel.show, #panel.show .card, .reto.nuevo { animation: none; }
+#fade, #fade.abierto { transition-duration: .01s; }
+}
 #panel.show { animation: panelIn .35s ease-out .7s backwards; }
 #panel.show .card { animation: cardIn .45s cubic-bezier(.2,1.5,.4,1) .7s backwards; }
 @keyframes panelIn { from { opacity: 0; } }
@@ -102,11 +199,10 @@ background: rgba(10,14,25,.72); backdrop-filter: blur(4px); z-index: 10;
 .optRow { margin: 8px 0; }
 .opt { font-size: 14px; padding: 7px 16px; background: rgba(255,255,255,.1); box-shadow: none; }
 .opt:active { box-shadow: none; }
-#trailRow { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+#trailRow { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
 .trailPick { font-size: 13px; padding: 5px 13px; margin: 0; border-radius: 999px; background: rgba(255,255,255,.08); border: 2px solid transparent; box-shadow: none; }
 .trailPick:active { box-shadow: none; }
 .trailPick.sel { border-color: #ffd75e; background: rgba(255,215,94,.18); }
-#crownTotal { color: #ffd75e; font-size: 14px; margin-bottom: 20px; }
 #boons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 14px; }
 #boons:empty { display: none; }
 .boonHead { width: 100%; color: #d9c4ff; font-size: 16px; }
@@ -164,43 +260,19 @@ transform: translate(-50%, -100%); opacity: 0; transition: opacity .2s;
 50%      { transform: translate(-50%, -125%); }
 }
 #signBubble .signTxt b { color: #ffd75e; }
-#charRow { display: flex; justify-content: center; gap: 14px; margin: 10px 0 6px; }
-.charCell { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.charCell small { color: #ffd75e; font-size: 12px; min-height: 15px; }
+#charRow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
 .charPick {
-width: 64px; height: 64px; cursor: pointer; border-radius: 16px; padding: 6px;
-background: rgba(255,255,255,.07); border: 3px solid transparent; transition: all .15s;
+display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border-radius: 16px;
+background: rgba(255,255,255,.07); border: 3px solid transparent; box-shadow: none; font-size: 14px;
 }
-.charPick:hover { transform: scale(1.1); }
+.charPick:active { box-shadow: none; }
+.charPick img { width: min(96px, 13vw, 18vh); image-rendering: auto; }
 .charPick.sel { border-color: #ffd75e; background: rgba(255,215,94,.18); }
-.charPick.locked { filter: grayscale(1); opacity: .45; cursor: default; }
-.charPick.locked:hover { transform: none; }
-#starTotal { color: #ffd75e; font-size: 14px; margin-bottom: 20px; }
-#modos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
-#modos button { margin: 0 !important; font-size: 18px !important; }
-@media (max-width: 640px) { #modos { grid-template-columns: 1fr; } #levelGrid { grid-template-columns: repeat(2, 1fr) !important; } }
-#btnInfinite, #btnDaily {
-display: block; width: 100%; margin: 0 0 12px; padding: 14px; font-size: 21px;
-background: linear-gradient(180deg,#b06ef0,#7d3ad0); box-shadow: 0 4px 0 #55258f;
-}
-#btnInfinite:active { box-shadow: 0 2px 0 #55258f; }
-#btnInfinite small, #btnDaily small { display: block; font-size: 13px; font-weight: normal; opacity: .85; margin-top: 3px; }
-#btnDaily {
-background: linear-gradient(180deg,#f0a34e,#d0722a); box-shadow: 0 4px 0 #8f4a18;
-}
-#btnDaily:active { box-shadow: 0 2px 0 #8f4a18; }
-#btnEditor {
-display: block; width: 100%; margin: 0 0 18px; padding: 14px; font-size: 21px;
-background: linear-gradient(180deg,#4aa96c,#2f7d4c); box-shadow: 0 4px 0 #1d5433;
-}
-#btnEditor:active { box-shadow: 0 2px 0 #1d5433; }
-#btnEditor small { display: block; font-size: 13px; font-weight: normal; opacity: .85; margin-top: 3px; }
-#btnGuide {
-display: block; width: 100%; margin: 0 0 18px; padding: 14px; font-size: 21px;
-background: linear-gradient(180deg,#4a9ecf,#2a6f9a); box-shadow: 0 4px 0 #1c4d6d;
-}
-#btnGuide:active { box-shadow: 0 2px 0 #1c4d6d; }
-#btnGuide small { display: block; font-size: 13px; font-weight: normal; opacity: .85; margin-top: 3px; }
+.charPick.sel img { animation: paso .5s ease-in-out infinite alternate; }
+@keyframes paso { to { transform: translateY(-7px); } }
+.charPick.locked { opacity: 1; filter: none; color: #ffe08a; }
+.charPick.locked img { filter: brightness(0) opacity(.45); }
+#starTotal, #crownTotal { color: #b9cbe8; font-size: 14px; margin-top: 8px; }
 #hint {
 position: fixed; top: 58px; left: 14px; z-index: 5; max-width: 300px;
 display: flex; align-items: center; gap: 9px; pointer-events: none;
@@ -249,24 +321,34 @@ background: #0c1322; margin-bottom: 8px;
 font-family: inherit; font-size: 15px; padding: 4px 8px; border-radius: 8px;
 background: #16203a; color: #fff; border: 1px solid #4a6ea9;
 }
-#levelGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+#levelGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(8px, 1.6vh, 14px); width: min(1180px, 100%); flex: 1; min-height: 0; grid-auto-rows: minmax(118px, 1fr); }
 .levelBtn {
-display: flex; flex-direction: column; gap: 3px; align-items: center;
-padding: 16px 10px; border-radius: 16px; margin: 0;
-background: linear-gradient(180deg, color-mix(in srgb, var(--tema, #4aa96c) 62%, #22304c), color-mix(in srgb, var(--tema, #2f7d4c) 32%, #1c2740));
-box-shadow: 0 4px 0 rgba(8,12,24,.7); border: 2px solid rgba(255,255,255,.14);
+position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; text-align: left;
+padding: 0; border-radius: 16px; border: 3px solid #161d36; background: #1c2740; box-shadow: 0 5px 0 #0d1328; transition: transform .14s, border-color .14s;
 }
-.levelBtn.corona { border-color: #ffd75e; }
-.levelBtn em { font-style: normal; font-size: 13px; letter-spacing: 2px; }
-.levelBtn em i { font-style: normal; filter: grayscale(1); opacity: .35; }
+.levelBtn canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease-out; }
+.levelBtn:hover, .levelBtn:focus { transform: translateY(-3px); }
+.levelBtn:hover canvas, .levelBtn:focus canvas { transform: scale(1.1); }
+.levelBtn:active { transform: translateY(2px); box-shadow: 0 2px 0 #0d1328; }
+.levelBtn .num { position: absolute; top: 8px; left: 8px; min-width: 30px; height: 30px; padding: 0 7px; border-radius: 9px; background: #161d36; font-size: 17px; line-height: 30px; text-align: center; }
+.levelBtn .med { position: absolute; top: 7px; right: 9px; font-size: 21px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+.levelBtn .pie { position: relative; padding: 7px 11px 8px; background: rgba(16,22,42,.86); }
+.levelBtn .pie b { display: block; font-size: clamp(13px, 2.2vh, 17px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.levelBtn .pie small { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: normal; color: #c8d6ee; margin-top: 1px; }
+.levelBtn em { font-style: normal; letter-spacing: 1px; }
+.levelBtn em i { font-style: normal; filter: grayscale(1); opacity: .4; }
 .levelBtn em i.ok { filter: none; opacity: 1; }
-.levelBtn b { font-size: 26px; }
-.levelBtn span { font-size: 15px; }
-.levelBtn small { font-size: 12px; opacity: .8; }
-.levelBtn.locked {
-background: linear-gradient(180deg,#5a6272,#3d4350); box-shadow: 0 4px 0 #272b33;
-cursor: default; opacity: .55; transform: none !important;
-}
+.levelBtn.corona { border-color: #ffd75e; }
+.levelBtn.siguiente { border-color: #ff8a2c; }
+.levelBtn.siguiente .num { background: #f28a1e; }
+.levelBtn.locked { opacity: 1; filter: none; cursor: default; }
+.levelBtn.locked canvas { filter: grayscale(1) brightness(.42); }
+.levelBtn.locked .pie { color: #aab6cd; }
+.levelBtn.locked:hover, .levelBtn.locked:focus { transform: none; }
+.levelBtn.no { animation: noPasa .3s; }
+@keyframes noPasa { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@media (max-width: 800px) and (orientation: portrait) { #levelGrid { grid-template-columns: repeat(2, 1fr); flex: none; } }
+@media (max-height: 480px) { #levelGrid { flex: none; grid-auto-rows: 96px; } .cab .cuenta { font-size: 13px; } .caja { padding: 14px 18px; } }
 .help { color: #8fa8cc; font-size: 14px; line-height: 1.7; }
 kbd {
 background: #16203a; border: 1px solid #4a6ea9; border-radius: 6px;
@@ -293,11 +375,6 @@ background: linear-gradient(180deg,#f0b84e,#d0902a); box-shadow: 0 3px 0 #8f5f18
 .shopBuy:disabled { background: #5a6272; box-shadow: 0 3px 0 #272b33; cursor: default; }
 .volRow { margin: 14px 0 6px; font-size: 17px; color: #a9c2e8; }
 .volRow input { vertical-align: middle; width: 150px; accent-color: #67c1ff; cursor: pointer; }
-#btnCredits {
-font-size: 14px; padding: 6px 16px; margin-top: 10px;
-background: rgba(255,255,255,.08); color: #a9c2e8; box-shadow: none;
-}
-#btnCredits:active { box-shadow: none; }
 .creditRow { margin: 14px 0; line-height: 1.5; font-size: 15px; color: #dbe7fb; }
 .creditRow b { display: block; color: #ffd75e; margin-bottom: 2px; }
 #credits a { color: #7ec8ff; white-space: nowrap; }
@@ -372,38 +449,74 @@ font-family: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
 <div class="tbtn big" data-k="jump">A</div>
 </div>
 </div>
+<div id="cartel"><small></small><b></b><i></i></div>
 <div id="menu" class="overlay show">
-<div class="card">
-<h1>PLATAFORMER</h1>
-<div class="subtitle">Una aventura por 12 mundos con climas distintos · Babylon.js + assets de Kenney</div>
-<h2 style="font-size:20px">Elige tu personaje</h2>
-<div id="charRow"></div>
-<div id="starTotal"></div>
-<div id="trailRow"></div>
-<div id="crownTotal"></div>
-<div id="levelGrid"></div>
-<div id="modos">
-<button id="btnInfinite">∞ MODO INFINITO<small id="infBest"></small></button>
-<button id="btnDaily">📅 RETO DIARIO<small id="dailyBest"></small></button>
-<button id="btnEditor">✏️ EDITOR DE NIVELES<small id="editorNote">Crea tu nivel y compártelo por código</small></button>
-<button id="btnGuide">📖 GUÍA DEL JUEGO<small>Enemigos, objetos y mecánicas explicados</small></button>
+<section class="pant on" id="pInicio">
+<h1 class="logo" id="logo" aria-label="Plataformer"></h1>
+<p class="lema">Doce mundos, y en cada uno manda el clima</p>
+<button id="btnPlay" class="bt"><span class="tri"></span><span><span id="playTxt">Jugar</span><small id="playNote"></small></span></button>
+<div class="fila">
+<button id="btnMundos" class="bt">Mundos<small id="mundosNote"></small></button>
+<button id="btnPersonaje" class="bt"><img id="miniChar" alt=""><span>Personaje<small id="charNote"></small></span></button>
 </div>
-<div class="help">
-<kbd>←</kbd> <kbd>→</kbd> o <kbd>A</kbd> <kbd>D</kbd> moverse &nbsp;·&nbsp;
-<kbd>Espacio</kbd> / <kbd>↑</kbd> saltar &nbsp;·&nbsp; <kbd>↑</kbd> <kbd>↓</kbd> escaleras &nbsp;·&nbsp;
-<kbd>↓</kbd> agacharse &nbsp;·&nbsp; <kbd>↓</kbd>+<kbd>Espacio</kbd> bajar de una nube &nbsp;·&nbsp; <kbd>Shift</kbd> sprint (con el poder)<br>
-<kbd>Esc</kbd> pausa &nbsp;·&nbsp; <kbd>R</kbd> reiniciar nivel &nbsp;·&nbsp; <kbd>M</kbd> silenciar
-&nbsp;·&nbsp; 🎮 mando y 📱 táctil compatibles<br>
-Salta sobre los enemigos para aplastarlos (¡cuidado con los de pinchos y fuego!) · encadena pisotones sin tocar el suelo y cada uno da más monedas ·
-Busca la ⭐ secreta de cada nivel: desbloquean personajes<br>
-Poderes ocultos: 💚 doble salto · 🔥 sprint · 🍄 rebote · 🪂 planeo · 🧲 imán · 🏮 farol · 🥾 crampones · 💨 dash (Shift en el aire) · 💥 golpe de suelo (abajo en el aire) · 🧗 salto de pared (alterna paredes)<br>
-☀️ El sol quema (busca sombra) · 💨 viento a ráfagas · 🧊 estalactitas y agua helada · ⚡ rayos en la ciénaga · 🌋 rocas de lava · 🌑 cuevas a oscuras
+<div class="fila" id="modos">
+<button id="btnInfinite" class="bt">Infinito<small id="infBest"></small></button>
+<button id="btnDaily" class="bt">Reto diario<small id="dailyBest"></small></button>
+<button id="btnEditor" class="bt">Editor<small id="editorNote"></small></button>
 </div>
-<div class="volRow"><span title="Volumen general">🔊</span> <input type="range" id="volMenu" min="0" max="100" title="Volumen general">
-&nbsp; <span title="Música">🎵</span> <input type="range" id="musMenu" min="0" max="100" title="Música"></div>
-<div class="optRow"><button class="opt optGfx"></button> <button class="opt optGhost"></button></div>
+<p id="modosNota"></p>
+<div class="enlaces">
+<button id="btnGuide">📖 Guía</button>
+<button id="btnControles">🎮 Controles</button>
+<button id="btnOpciones">⚙️ Opciones</button>
 <button id="btnCredits">📜 Créditos</button>
 </div>
+</section>
+<section class="pant hoja" id="pMundos">
+<div class="cab"><button class="volver">← Volver</button><h2>Mundos</h2><div class="cuenta" id="mundosCuenta"></div></div>
+<div id="levelGrid"></div>
+</section>
+<section class="pant hoja" id="pPersonaje">
+<div class="cab"><button class="volver">← Volver</button><h2>Personaje</h2></div>
+<div class="caja">
+<h3>¿Con quién juegas?</h3>
+<div id="charRow"></div>
+<div id="starTotal"></div>
+<h3>Estela al correr y al embestir</h3>
+<div id="trailRow"></div>
+<div id="crownTotal"></div>
+</div>
+</section>
+<section class="pant hoja" id="pControles">
+<div class="cab"><button class="volver">← Volver</button><h2>Controles</h2></div>
+<div class="caja">
+<div class="mandos">
+<div>Moverse <span><kbd>←</kbd> <kbd>→</kbd> o <kbd>A</kbd> <kbd>D</kbd></span></div>
+<div>Saltar <span><kbd>Espacio</kbd> o <kbd>↑</kbd></span></div>
+<div>Escaleras <span><kbd>↑</kbd> <kbd>↓</kbd></span></div>
+<div>Agacharse <span><kbd>↓</kbd></span></div>
+<div>Bajar de una nube <span><kbd>↓</kbd> + <kbd>Espacio</kbd></span></div>
+<div>Sprint y dash <span><kbd>Shift</kbd></span></div>
+<div>Golpe de suelo <span><kbd>↓</kbd> en el aire</span></div>
+<div>Pausa <span><kbd>Esc</kbd></span></div>
+<div>Reiniciar nivel <span><kbd>R</kbd></span></div>
+<div>Silenciar <span><kbd>M</kbd></span></div>
+</div>
+<p class="pista">Mantén el salto para llegar más alto. El sprint, el dash y el golpe de suelo son poderes: hay que encontrarlos primero.<br>
+Con mando: stick o cruceta para moverte, A o B para saltar, X o los gatillos superiores para el sprint y Start para la pausa. En los menús, A elige y B vuelve.<br>
+En el móvil los botones salen solos en pantalla.</p>
+</div>
+</section>
+<section class="pant hoja" id="pOpciones">
+<div class="cab"><button class="volver">← Volver</button><h2>Opciones</h2></div>
+<div class="caja">
+<label class="ajuste"><span>Volumen general</span><input type="range" id="volMenu" min="0" max="100"></label>
+<label class="ajuste"><span>Música</span><input type="range" id="musMenu" min="0" max="100"></label>
+<div class="ajuste"><span>Gráficos<small>En simples se quitan luces, partículas y primer plano</small></span><button class="opt optGfx"></button></div>
+<div class="ajuste"><span>Fantasma<small>Corre a tu lado el recorrido de tu mejor tiempo</small></span><button class="opt optGhost"></button></div>
+<div class="ajuste"><span>Sacudida de cámara<small>Golpes, explosiones y temblores</small></span><button class="opt optShake"></button></div>
+</div>
+</section>
 </div>
 <div id="panel" class="overlay">
 <div class="card">
@@ -504,15 +617,18 @@ El mapa también se puede editar como texto (añade filas/columnas con líneas y
 <div id="pause" class="overlay">
 <div class="card">
 <h2>Pausa</h2>
+<p id="pauseNivel"></p>
+<div id="pauseRetos"></div>
 <div class="volRow"><span title="Volumen general">🔊</span> <input type="range" id="volPause" min="0" max="100" title="Volumen general">
 &nbsp; <span title="Música">🎵</span> <input type="range" id="musPause" min="0" max="100" title="Música"></div>
-<div class="optRow"><button class="opt optGfx"></button> <button class="opt optGhost"></button></div>
+<div class="optRow"><button class="opt optGfx"></button> <button class="opt optGhost"></button> <button class="opt optShake"></button></div>
 <button id="btnResume">Continuar</button>
-<button id="btnPauseMenu">Menú</button>
+<button id="btnPauseRestart">Reiniciar nivel</button>
+<button id="btnPauseMenu">Salir al menú</button>
 </div>
 </div>
 <div id="flash"></div>
 <div id="fade"></div>
 <script src="lib/babylon.js?v=2"></script>
-<script src="js/app.min.js?v=970da2784c"></script></body>
+<script src="js/app.min.js?v=b7f3e7bd92"></script></body>
 </html>
